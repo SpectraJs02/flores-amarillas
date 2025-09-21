@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Día de las Flores Amarillas</title>
+  <style>
+    :root {
+      --yellow: #ffeb3b;
+      --accent: #ffc107;
+    }
+    body, html {margin:0;padding:0;font-family:'Comic Sans MS',cursive,sans-serif;overflow:hidden;height:100%;}
+
+    .screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .8s ease,transform .8s ease}
+    .hidden{opacity:0;pointer-events:none;transform:scale(.98)}
+
+    /* --- Pantalla 1 --- */
+    #screen1 .flower-bg{
+      position:absolute;inset:0;
+      background:url('https://i.pinimg.com/736x/af/cf/f9/afcff932dc4ba5cc20570f2a7a28c95d.jpg') center/cover no-repeat;
+      z-index:-2;
+    }
+    #screen1 .card{backdrop-filter: blur(6px);background:rgba(255,255,255,0.85);padding:40px 50px;border-radius:18px;box-shadow:0 12px 30px rgba(18,18,18,0.25);text-align:center}
+    #screen1 h1{margin:0;font-size:40px;color:#6b4a00}
+    #screen1 .btns{display:flex;gap:20px;justify-content:center;margin-top:20px}
+    #screen1 button{padding:18px 30px;border-radius:14px;border:0;font-weight:700;cursor:pointer;font-size:22px;transition:.3s}
+    #screen1 .chi{background:linear-gradient(180deg,var(--yellow),var(--accent));color:#2b1a00}
+    #screen1 .no{background:#fff;border:2px solid #e0a800;color:#6b4a00}
+    @keyframes shake{0%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}100%{transform:translateX(0)}}
+
+    /* --- Pantalla 2 --- */
+    #screen2 {background:black;color:white;font-size:3rem;padding:50px;line-height:2;text-shadow:0 0 15px #fff;text-align:center}
+    #message span {display:inline-block;opacity:0;transform:translateY(20px);animation:floatIn 1s forwards}
+    @keyframes floatIn{to{opacity:1;transform:translateY(0)}}
+
+    /* --- Pantalla 3 --- */
+    #screen3{
+      background:url('https://i.pinimg.com/736x/f2/6c/bb/f26cbb89e39b1244a25439f612cf18f7.jpg') center/cover no-repeat;
+      overflow:hidden;
+      color:white;
+      text-align:center;
+      padding:40px 20px;
+    }
+    #screen3 h1{
+      font-size:4rem;
+      text-shadow:2px 2px 15px black;
+      margin:20px;
+      animation: floatGlow 4s ease-in-out infinite;
+    }
+    #screen3 img.collage{
+      max-width:70%;
+      height:auto;
+      margin:auto;
+      border-radius:20px;
+      box-shadow:0 0 25px rgba(0,0,0,0.6);
+    }
+    #screen3 p{
+      font-size:2.5rem;
+      margin-top:20px;
+      text-shadow:2px 2px 10px black;
+      animation: floatGlow 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+      0%,100%{transform:translateY(0); text-shadow:0 2px 6px rgba(255,255,255,.4);}
+      50%{transform:translateY(-10px); text-shadow:0 0 14px rgba(255,255,200,.9);}
+    }
+
+    /* Burbujas */
+    .bubble {position:absolute;font-size:1.5rem;font-weight:bold;opacity:0.9;animation: rise 4s forwards;}
+    @keyframes rise {0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-200px) scale(1.5);opacity:0}}
+  </style>
+</head>
+<body>
+  <!-- Pantalla 1 -->
+  <div id="screen1" class="screen">
+    <div class="flower-bg"></div>
+    <div class="card">
+      <h1>¿Amas a tu novio?</h1>
+      <div class="btns">
+        <button class="chi" onclick="goToScreen(2)">Chi 💛</button>
+        <button id="btnNo" class="no" onclick="sadFab()">ÑO!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pantalla 2 -->
+  <div id="screen2" class="screen hidden">
+    <div id="message"></div>
+  </div>
+
+  <!-- Pantalla 3 -->
+  <div id="screen3" class="screen hidden" onclick="triggerConfetti()">
+    <h1>¡FELIZ DÍA DE LA FLORES AMARILLAS!</h1>
+    <img src="collage.png" class="collage">
+    <p>Te amo mucho y eres lo mejor que me ha pasado en la vida</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+  <script>
+    function goToScreen(n){
+      document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+      document.getElementById('screen'+n).classList.remove('hidden');
+      if(n===2) showMessage();
+    }
+
+    function sadFab(){
+      const btnNo=document.getElementById('btnNo');
+      btnNo.textContent="😢 Fab triste";
+      btnNo.style.animation='shake .6s';
+      btnNo.disabled=true;
+      setTimeout(()=>{
+        btnNo.textContent="ÑO!";
+        btnNo.style.animation='';
+        btnNo.disabled=false;
+      },1500);
+    }
+
+    function showMessage(){
+      const text="Mi amor por ti es INFINITO - Eres la flor que ilumina mi mundo - La más hermosa de todas - Espero que te guste lo que te hice - aunque sea poco, me esforcé por ti - ¡Estás lista?! ❤️😊";
+      const container=document.getElementById('message');
+      container.innerHTML='';
+      let delay=0;
+      text.split(' ').forEach(word=>{
+        const span=document.createElement('span');
+        span.textContent=word+' ';
+        span.style.animationDelay=`${delay}s`;
+        container.appendChild(span);
+        delay+=0.4;
+      });
+      setTimeout(()=>goToScreen(3),delay*1000+2000);
+    }
+
+    function triggerConfetti(){
+      confetti({particleCount:80,spread:100,origin:{y:0.6}});
+      createBubble();
+    }
+
+    function createBubble(){
+      const bubble=document.createElement('div');
+      bubble.className='bubble';
+      bubble.textContent='Te amo Alessa';
+      const colors=['pink','yellow','lightblue','white'];
+      bubble.style.color=colors[Math.floor(Math.random()*colors.length)];
+      bubble.style.left=Math.random()*80+'vw';
+      bubble.style.top='70vh';
+      document.getElementById('screen3').appendChild(bubble);
+      setTimeout(()=>bubble.remove(),4000);
+    }
+  </script>
+</body>
+</html>
